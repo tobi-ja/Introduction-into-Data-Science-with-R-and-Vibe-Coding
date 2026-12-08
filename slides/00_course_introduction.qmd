@@ -1,0 +1,163 @@
+---
+title: "Einführung in Data Science mit R"
+subtitle: "Sommersemester 2026"
+author: "Tobias Jansen"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    lang: de
+    footer: "Einführung in Data Science mit R | SoSe 2026"
+    transition: fade
+    embed-resources: true
+    logo: ""
+  beamer:
+    lang: de
+    aspectratio: 169
+    theme: default
+    fonttheme: structurebold
+---
+
+## Über diesen Kurs
+
+**Data Science** ist die Kunst, aus Daten Erkenntnisse zu gewinnen:
+
+- Daten laden, bereinigen und transformieren
+- Muster erkennen und visualisieren
+- Statistische Modelle schätzen und interpretieren
+- Ergebnisse reproduzierbar und verständlich kommunizieren
+
+. . .
+
+**Warum R?**
+
+- Open-source, kostenlos, riesige Community
+- Standard in Wirtschaftswissenschaften und empirischer Forschung
+- Grundlage für eure Abschlussarbeit
+
+---
+
+## Lernziele
+
+Am Ende des Kurses könnt ihr:
+
+::: {.incremental}
+- Datensätze laden, bereinigen und transformieren (`dplyr`)
+- Professionelle Grafiken erstellen (`ggplot2`)
+- Deskriptive Statistiken und Tabellen (Table 1) produzieren
+- Lineare Regressionen schätzen und interpretieren (OLS)
+- Reproduzierbare Berichte schreiben (Quarto)
+- Code versionieren und auf GitHub teilen (Git)
+- KI-Tools kritisch einsetzen und deren Output evaluieren
+:::
+
+---
+
+## Kursstruktur — 9 Übungen
+
+| Übung | Thema | KI-Schicht |
+|---|---|---|
+| 1 | Erkunden von R durch Code | Starter-Code lesen & debuggen |
+| 2 | Tidyverse-Grammatik | — |
+| 3 | Git & GitHub | — |
+| 4 | Datenvisualisierung | 1 KI-Aufgabe evaluieren |
+| 5 | Deskriptive Statistik | KI-Table 1 evaluieren |
+| 6 | Einfache OLS-Regression | KI-Analysen evaluieren |
+| 7 | Multiple Regression | KI-Modellsequenz evaluieren |
+| 8 | KI-gestütztes Programmieren | Synthese & Reflexion |
+
+
+---
+
+## Der rote Faden: Ein Datensatz
+
+::: {.columns}
+::: {.column width="55%"}
+**Airbnb-Preise in Europa**
+
+- ~51.700 Airbnbs in 10 Städten
+- Amsterdam, Athen, Barcelona, Berlin, Budapest, Lissabon, London, Paris, Rom, Wien
+- Wichtigste Variable: **Preis pro Nacht (EUR)**
+- Zentrale Frage: *Was bestimmt den Preis einer Airbnb-Unterkunft?*
+:::
+
+::: {.column width="45%"}
+**Übungen 1–8** nutzen diesen Datensatz
+
+:::
+:::
+
+. . .
+
+> Ihr lernt nicht nur R — ihr lernt, eine empirische Frage von Anfang bis Ende zu beantworten.
+
+---
+
+## KI-gestütztes Programmieren: Unser Ansatz
+
+Die KI-Schicht wird schrittweise eingeführt:
+
+| Übungen | Rolle der KI | Eure Aufgabe |
+|---|---|---|
+| 1 | Starter-Code (kuratiert) | Lesen, annotieren, debuggen |
+| 2–3 | Keine | Manuell schreiben |
+| 4–5 | 1 KI-Output pro Übung | Evaluieren und korrigieren |
+| 6–7 | KI übernimmt Anwendungsteil | Koeffizienten, Diagnostik prüfen |
+| 8 | Vollständiger KI-Workflow | Vergleich, Debugging, Reflexion |
+
+
+. . .
+
+> **KI ist ein Werkzeug — kein Autopilot.**
+> Wer KI-Output nicht lesen kann, kann ihn nicht korrigieren.
+
+---
+
+## Technisches Setup
+
+Bitte bis zur nächsten Woche einrichten:
+
+**Benötigt:**
+
+- **R** (≥ 4.4) — [r-project.org](https://r-project.org)
+- **RStudio** — [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop)
+- **Quarto** — [quarto.org/docs/get-started](https://quarto.org/docs/get-started)
+- **Git** — [git-scm.com](https://git-scm.com) + GitHub-Account
+
+. . .
+
+
+## Empfohlene Literatur
+
+Alle Ressourcen sind **kostenlos online** verfügbar:
+
+**Primär (Übungen 1–5):**
+Wickham, Çetinkaya-Rundel & Grolemund (2023), *R for Data Science*, 2. Aufl.
+→ [r4ds.hadley.nz](https://r4ds.hadley.nz)
+
+**Regression (Übungen 6–7):**
+Huntington-Klein (2022), *The Effect*
+→ [theeffectbook.net](https://theeffectbook.net)
+
+**Ökonometrie-Begleiter:**
+Heiss (2020), *Using R for Introductory Econometrics*
+→ [urfie.net](http://www.urfie.net)
+
+---
+
+## Organisatorisches
+
+- Am Ende wird es für eine regelmäßige Teilnahme ein Zertifikat geben. Dazu wird nach jeder Übung ab nächster Woche eine Anwesenheitsumfrage über Ilias durchgeführt.
+
+
+---
+
+## Los geht's!
+
+::: {.r-fit-text}
+Übung 1 wartet.
+:::
+
+. . .
+
+Öffnet RStudio und ladet `exercise_01_starter.qmd` — die Einführungsfolien für Übung 1 zeigen wie.

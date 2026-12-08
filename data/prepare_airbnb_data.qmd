@@ -1,0 +1,101 @@
+---
+title: "Datenvorbereitung: Airbnb Europe"
+subtitle: "Erzeugt data/airbnb_europe.csv aus den Rohdaten"
+format:
+  html:
+    theme: flatly
+    toc: true
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+Dieses Dokument liest die 20 rohen CSVs aus `data-raw/airbnb/` ein,
+kombiniert sie zu einem einzigen bereinigten Datensatz und speichert ihn als
+`data/airbnb_europe.csv`. Muss nur ausgeführt werden, wenn die Datei neu erzeugt werden soll.
+
+## Setup
+
+```{r}
+#| label: setup
+library(tidyverse)
+```
+
+## Daten einlesen und kombinieren
+
+Die 20 Dateien folgen dem Muster `{city}_{weekdays|weekends}.csv`. Wir extrahieren
+Stadt und Wochentag/Wochenende aus dem Dateinamen, lesen jede Datei ein und fügen
+sie mit `bind_rows()` zu einem einzigen Datensatz zusammen.
+
+```{r}
+#| label: combine
+
+# paths are relative to the project root (see _quarto.yml)
+files <- list.files("data-raw/airbnb", pattern = "\\.csv$", full.names = TRUE)
+
+airbnb_raw <- files |>
+  map(\(f) {
+    city_name <- str_extract(basename(f), "^[a-z]+") |> str_to_title()
+    is_wknd   <- str_detect(basename(f), "weekends")
+    read_csv(f, show_col_types = FALSE) |>
+      mutate(city = city_name, is_weekend = is_wknd)
+  }) |>
+  bind_rows()
+
+glimpse(airbnb_raw)
+```
+
+## Bereinigen und umbenennen
+
+```{r}
+#| label: clean
+
+airbnb <- airbnb_raw |>
+  select(-any_of(c("...1", "room_shared", "room_private"))) |>
+  rename(
+    price              = realSum,
+    guest_satisfaction = guest_satisfaction_overall
+  ) |>
+  relocate(city, is_weekend, .before = everything())
+
+glimpse(airbnb)
+```
+
+Entfernte Spalten:
+
+- `...1` — automatisch generierter Zeilenindex aus CSV
+- `room_shared`, `room_private` — bereits in `room_type` kodiert
+
+Umbenannte Spalten:
+
+- `realSum` → `price` (Gesamtpreis pro Nacht in EUR)
+- `guest_satisfaction_overall` → `guest_satisfaction`
+
+## Speichern
+
+```{r}
+#| label: save
+
+write_csv(airbnb, "data/airbnb_europe.csv")
+cat("Gespeichert:", nrow(airbnb), "Zeilen,", ncol(airbnb), "Spalten\n")
+cat("Datei: data/airbnb_europe.csv\n")
+```
+
+## Verifikation
+
+```{r}
+#| label: verify
+
+airbnb |>
+  count(city, is_weekend) |>
+  pivot_wider(names_from = is_weekend, values_from = n,
+              names_prefix = "weekend_") |>
+  rename(weekday = weekend_FALSE, weekend = weekend_TRUE)
+```
+
+```{r}
+#| label: price-check
+
+summary(airbnb$price)
+```

@@ -1,0 +1,23 @@
+.Rhistory
+.RData
+.Rdata
+.Ruserdata
+.Rproj.user/
+.Renviron
+.DS_Store
+.quarto/
+
+# rendered output
+*.html
+*.tex
+*_files/
+Rplots.pdf
+/*.png
+modelsummary*.png
+plots/*
+!plots/.gitkeep
+
+# personal Spotify data (contains IP addresses): never commit
+Spotify_Daten/*
+!Spotify_Daten/README.md
+data/spotify_clean.csv

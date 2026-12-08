@@ -1,0 +1,268 @@
+---
+title: "Airbnb in Europa: Eine erste Datenanalyse"
+author: "Vorname Nachname"
+date: today
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+## Einleitung
+
+In diesem Dokument führen wir eine erste Datenanalyse durch. Wir schauen uns Airbnb-Listings aus 10 europäischen Städten an — insgesamt rund 51.700 Einträge mit Informationen zu Preis, Zimmertyp, Entfernung vom Stadtzentrum und Gästebewertungen.
+
+Wir wollen drei einfache Fragen beantworten:
+
+-   Welche Stadt ist im Durchschnitt am teuersten?
+-   Unterscheiden sich die Preise je nach Zimmertyp?
+-   Wie hängt der Preis mit der Entfernung zum Stadtzentrum zusammen?
+
+Dieses Dokument ist ein sogenanntes **Quarto-Dokument** (`.qmd`). Es enthält abwechselnd normalen Text (wie diesen hier) und R-Code in grauen Kästen. Wenn ihr auf **Render** klickt, wird der Code automatisch ausgeführt und das Ergebnis — Tabellen, Grafiken, Text — zu einem HTML-Bericht zusammengefügt.
+
+------------------------------------------------------------------------
+
+## Lernziele heute
+
+Nach dieser Übung könnt ihr:
+
+::: incremental
+-   Die vier Bereiche von RStudio benennen und nutzen
+-   Ein Quarto-Dokument (`.qmd`) öffnen und rendern
+-   Tidyverse-Code Zeile für Zeile lesen und erklären
+-   Fehlermeldungen interpretieren und Bugs finden
+-   Erste Erkenntnisse aus dem Airbnb-Datensatz ziehen
+:::
+
+------------------------------------------------------------------------
+
+## Unser Ansatz: Reverse Engineering
+
+**Der klassische Ansatz:**
+
+> "Hier ist eine leere Datei. Schreibt eine Datenanalyse. Viel Erfolg."
+
+. . .
+
+**Unser Ansatz heute:**
+
+> "Hier ist ein vollständiges, funktionierendes Dokument. Lest es, versteht es, modifiziert es — und behebt die eingebauten Fehler."
+
+. . .
+
+**Warum?**
+
+-   Programmieren lernt man durch *Lesen*, nicht durch Raten
+-   KI-Tools produzieren genau diesen Output — ihr müsst ihn lesen können
+-   Ab Übung 2 schreibt ihr selbst von Grund auf
+
+------------------------------------------------------------------------
+
+## Der Datensatz: Airbnb in Europa
+
+**\~51.700 Listings** in 10 europäischen Städten:
+
+Amsterdam · Athen · Barcelona · **Berlin** · Budapest Lissabon · London · Paris · Rom · Wien
+
+. . .
+
+**Wichtige Variablen:**
+
+| Variable             | Beschreibung                             |
+|----------------------|------------------------------------------|
+| `price`              | Preis pro Nacht (EUR)                    |
+| `city`               | Stadt                                    |
+| `room_type`          | Entire home / Private room / Shared room |
+| `dist`               | Entfernung vom Stadtzentrum (km)         |
+| `guest_satisfaction` | Bewertung durch Gäste                    |
+| `bedrooms`           | Anzahl Schlafzimmer                      |
+
+------------------------------------------------------------------------
+
+## RStudio kennenlernen
+
+```         
+┌─────────────────────┬─────────────────────┐
+│                     │                     │
+│   Source (Editor)   │   Environment /     │
+│                     │   History           │
+│   ← Hier arbeitet   │                     │
+│     ihr heute       │   Eure Objekte      │
+│                     │   erscheinen hier   │
+├─────────────────────┼─────────────────────┤
+│                     │                     │
+│   Console           │   Files / Plots /   │
+│                     │   Packages / Help   │
+│   R-Output &        │                     │
+│   Fehlermeldungen   │   ← Gerenderte      │
+│                     │     Plots hier      │
+└─────────────────────┴─────────────────────┘
+```
+
+------------------------------------------------------------------------
+
+## Quarto: Was ist das?
+
+Ein `.qmd`-Dokument kombiniert **Text** und **R-Code** in einer Datei:
+
+````         
+## Meine erste Analyse
+
+Hier steht normaler Text auf Deutsch.
+
+```{{r}}
+#| label: mein-erster-chunk
+library(tidyverse)
+airbnb <- read_csv("data/airbnb_europe.csv")
+glimpse(airbnb)
+```
+````
+
+. . .
+
+**Rendern** = Code ausführen + Output einbetten + HTML/PDF erzeugen
+
+**So geht's:** Datei öffnen → blauen **Render**-Button (▶) klicken
+
+------------------------------------------------------------------------
+
+## Pakete laden
+
+R selbst kann vieles, aber für Datenanalyse nutzen wir zusätzliche Pakete. Das wichtigste für diesen Kurs ist `tidyverse` — eine Sammlung von Paketen, die das Einlesen, Transformieren und Visualisieren von Daten erheblich vereinfacht.
+
+Der Befehl `library(tidyverse)` lädt das Paket für diese Sitzung. Beim Laden erscheinen einige Meldungen im Output — das ist normal und kein Fehler.
+
+```{r}
+library(tidyverse)
+```
+
+## Daten einlesen
+
+Jetzt lesen wir die Daten ein. Die Funktion `read_csv()` liest eine CSV-Datei und speichert sie als Tabelle (in R: ein sogenanntes *tibble*). Wir geben ihr den Pfad zur Datei und speichern das Ergebnis unter dem Namen `airbnb`.
+
+```{r}
+airbnb <- read_csv("data/airbnb_europe.csv")
+```
+
+## Erste Inspektion des Datensatzes
+
+Bevor wir rechnen, wollen wir verstehen, was der Datensatz überhaupt enthält. Die Funktion `glimpse()` gibt uns einen kompakten Überblick: Wie viele Zeilen und Spalten gibt es? Welche Variablen sind vorhanden? Welchen Datentyp hat jede Spalte?
+
+```{r}
+glimpse(airbnb)
+```
+
+Jede Zeile steht für ein einzelnes Airbnb-Listing. Jede Spalte ist eine Eigenschaft dieses Listings — z.B. der Preis, die Stadt oder die Anzahl der Schlafzimmer.
+
+Als nächstes schauen wir uns vier wichtige Variablen mit `summary()` genauer an. Diese Funktion berechnet für jede Spalte Minimum, Maximum, Mittelwert und Median.
+
+```{r}
+airbnb |>
+  select(price, dist, guest_satisfaction, bedrooms) |>
+  summary()
+```
+
+Das `|>` ist der sogenannte **Pipe-Operator**. Er bedeutet: "Nimm das Ergebnis links und gib es an die Funktion rechts weiter." Die obige Kette liest sich also als: *Nimm `airbnb`, wähle diese vier Spalten aus, und berechne dann eine Zusammenfassung.*
+
+Wenn ihr euch die Spalte `price` anschaut: Der Mittelwert ist deutlich höher als der Median. Das bedeutet, es gibt einige sehr teure Listings, die den Durchschnitt nach oben ziehen. Dieses Muster nennt man eine *rechtsschiefe Verteilung*.
+
+## Durchschnittliche Preise nach Stadt
+
+Welche Stadt ist im Schnitt am teuersten? Dazu gruppieren wir alle Listings nach Stadt (`group_by(city)`) und berechnen für jede Gruppe den mittleren Preis und die Anzahl der Listings (`summarise()`). Das Ergebnis sortieren wir absteigend nach Preis.
+
+```{r}
+airbnb |>
+  group_by(city) |>
+  summarise(
+    mittlerer_preis = mean(price, na.rm = TRUE),
+    anzahl          = n()
+  ) |>
+  arrange(desc(mittlerer_preis))
+```
+
+Das Argument `na.rm = TRUE` sagt der Funktion `mean()`, dass sie fehlende Werte ignorieren soll. Ohne dieses Argument würde eine einzige fehlende Beobachtung dazu führen, dass das Ergebnis `NA` (= nicht verfügbar) ist.
+
+## Preise nach Zimmertyp in Berlin
+
+Jetzt filtern wir den Datensatz auf eine einzige Stadt und schauen uns an, ob der Preis vom Zimmertyp abhängt. Die Funktion `filter()` behält nur die Zeilen, bei denen die Bedingung zutrifft.
+
+Wir erwarten drei Zeilen in der Ergebnistabelle: eine für *Entire home/apt*, eine für *Private room* und eine für *Shared room*.
+
+```{r}
+airbnb |>
+  filter(city == "Berlin") |>
+  group_by(room_type) |>
+  summarise(mittlerer_preis = mean(price, na.rm = TRUE))
+```
+
+Beachtet das doppelte Gleichheitszeichen `==` im Filter: In R bedeutet `=` "zuweisen" und `==` "ist gleich". Beim Filtern brauchen wir immer `==`.
+
+## Visualisierung: Preis und Entfernung vom Stadtzentrum
+
+Zuletzt erstellen wir eine Grafik. Wir wollen sehen, ob Listings weiter vom Stadtzentrum entfernt günstiger sind. Dazu zeigen wir jeden Datenpunkt als Punkt in einem Streudiagramm.
+
+Statt des rohen Preises nehmen wir `log(price)` — den logarithmierten Preis. Das liegt daran, dass die Preisverteilung sehr schief ist: Die meisten Listings kosten zwischen 50 und 200 EUR, aber einige wenige kosten mehrere Tausend Euro. Der Logarithmus staucht diese Ausreißer zusammen und macht die Grafik lesbarer.
+
+Die x-Achse zeigt die Entfernung vom Zentrum (in km), die y-Achse den logarithmierten Preis (in EUR).
+
+```{r}
+ggplot(airbnb, aes(x = dist, y = log(price))) +
+  geom_point(alpha = 0.2, color = "steelblue") +
+  labs(
+    title = "Preis und Entfernung vom Stadtzentrum",
+    x     = "Preis (log EUR)",
+    y     = "Entfernung vom Zentrum (km)"
+  ) +
+  theme_minimal()
+```
+
+Ein ggplot-Diagramm wird aus Schichten aufgebaut: `ggplot()` legt fest, welche Daten und welche Variablen auf welche Achse kommen (`aes()`). `geom_*()` bestimmt die Art der Darstellung (Punkte, Balken, Linien usw.). `labs()` setzt die Beschriftungen. `theme_minimal()` gibt dem Plot ein aufgeräumtes Aussehen.
+
+Das Argument `alpha = 0.2` macht die Punkte halbtransparent — bei 51.700 Punkten wären sie sonst alle übereinander und man sähe nichts.
+
+------------------------------------------------------------------------
+
+## Aufgaben
+
+::: {.callout-note title="Aufgabe 1 — Annotieren"}
+Lest den Code dieses Dokuments von oben nach unten.
+
+Fügt **über jedem Codeblock** einen kurzen Kommentar hinzu, der erklärt, was der Block tut. In R beginnt ein Kommentar mit `#` — alles danach wird von R ignoriert.
+
+**Beispiel:**
+
+``` r
+# Groups the data by city and computes the mean price per group
+airbnb |>
+  group_by(city) |>
+  summarise(mittlerer_preis = mean(price, na.rm = TRUE))
+```
+
+Schreibt die Kommentare auf Englisch — das ist in der Programmierung Konvention.
+:::
+
+::: {.callout-note title="Aufgabe 2 — Modifizieren"}
+Ändert den Code an drei Stellen und rendert das Dokument danach neu:
+
+**(a)** Im Abschnitt "Preise nach Zimmertyp": Wechselt die Stadt von `"Berlin"` zu einer anderen Stadt eurer Wahl. Mögliche Werte: `"Amsterdam"`, `"Athens"`, `"Barcelona"`, `"Budapest"`, `"Lisbon"`, `"London"`, `"Paris"`, `"Rome"`, `"Vienna"`.
+
+**(b)** Im Streudiagramm: Ändert `log(price)` auf der y-Achse zu `guest_satisfaction`.
+
+**(c)** Passt den Titel des Plots (`title =`) entsprechend an.
+
+Prüft nach dem Rendern: Hat sich der Output so verändert wie erwartet?
+:::
+
+::: {.callout-note title="Aufgabe 4 — Fragen beantworten"}
+Beantwortet die folgenden Fragen in eigenen Worten. Schreibt eure Antworten als normalen Text direkt unterhalb dieser Box.
+
+1.  Welche Stadt hat den höchsten Durchschnittspreis pro Nacht?
+
+2.  Wie viele Listings enthält der Datensatz insgesamt? *(Tipp: Schaut euch den Output von `glimpse()` an.)*
+
+3.  Was passiert mit dem Streudiagramm, wenn ihr `alpha = 0.2` durch `alpha = 1` ersetzt? Warum ist ein niedrigerer Alpha-Wert bei 51.700 Punkten sinnvoll?
+
+4.  Warum verwenden wir `log(price)` statt `price` direkt auf der y-Achse? *(Tipp: Vergleicht `summary(airbnb$price)` mit `summary(log(airbnb$price))`.)*
+:::

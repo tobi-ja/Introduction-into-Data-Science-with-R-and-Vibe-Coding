@@ -1,0 +1,213 @@
+---
+title: "Einführung in Data Science mit R"
+subtitle: "Übung 1: Erkunden von R durch vorhandenen Code"
+author: "Tobias Jansen"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    lang: de
+    footer: "Übung 1 — Einführung in Data Science mit R | SoSe 2026"
+    transition: fade
+    embed-resources: true
+  beamer:
+    lang: de
+    aspectratio: 169
+    theme: default
+    fonttheme: structurebold
+---
+
+## Lernziele heute
+
+Nach dieser Übung könnt ihr:
+
+::: {.incremental}
+- Die vier Bereiche von RStudio benennen und nutzen
+- Ein Quarto-Dokument (`.qmd`) öffnen und rendern
+- Tidyverse-Code Zeile für Zeile lesen und erklären
+- Fehlermeldungen interpretieren und Bugs finden
+- Erste Erkenntnisse aus dem Airbnb-Datensatz ziehen
+:::
+
+---
+
+## Unser Ansatz: Reverse Engineering
+
+**Der klassische Ansatz:**
+
+> "Hier ist eine leere Datei. Schreibt eine Datenanalyse. Viel Erfolg."
+
+. . .
+
+**Unser Ansatz:**
+
+> "Hier ist ein vollständiges, funktionierendes Dokument. Lest es, versteht es, modifiziert es — und behebt die eingebauten Fehler."
+
+. . .
+
+**Warum?**
+
+- Programmieren lernt man durch *Lesen*, nicht durch Raten
+- KI-Tools produzieren genau diesen Output — ihr müsst ihn lesen können
+- Ab Übung 2 schreibt ihr selbst von Grund auf
+
+---
+
+## Der Datensatz: Airbnb in Europa
+
+**~51.700 Listings** in 10 europäischen Städten:
+
+Amsterdam · Athen · Barcelona · **Berlin** · Budapest
+Lissabon · London · Paris · Rom · Wien
+
+. . .
+
+**Wichtige Variablen:**
+
+| Variable | Beschreibung |
+|---|---|
+| `price` | Preis pro Nacht (EUR) |
+| `city` | Stadt |
+| `room_type` | Entire home / Private room / Shared room |
+| `dist` | Entfernung vom Stadtzentrum (km) |
+| `guest_satisfaction` | Bewertung durch Gäste |
+| `bedrooms` | Anzahl Schlafzimmer |
+
+---
+
+## RStudio kennenlernen
+
+```
+┌─────────────────────┬─────────────────────┐
+│                     │                     │
+│   Source (Editor)   │   Environment /     │
+│                     │   History           │
+│   ← Hier arbeitet   │                     │
+│     ihr heute       │   Eure Objekte      │
+│                     │   erscheinen hier   │
+├─────────────────────┼─────────────────────┤
+│                     │                     │
+│   Console           │   Files / Plots /   │
+│                     │   Packages / Help   │
+│   R-Output &        │                     │
+│   Fehlermeldungen   │   ← Gerenderte      │
+│                     │     Plots hier      │
+└─────────────────────┴─────────────────────┘
+```
+
+---
+
+## Quarto: Was ist das?
+
+Ein `.qmd`-Dokument kombiniert **Text** und **R-Code** in einer Datei:
+
+````
+## Meine erste Analyse
+
+Hier steht normaler Text auf Deutsch.
+
+```{{r}}
+#| label: mein-erster-chunk
+library(tidyverse)
+airbnb <- read_csv("data/airbnb_europe.csv")
+glimpse(airbnb)
+```
+````
+
+. . .
+
+**Rendern** = Code ausführen + Output einbetten + HTML/PDF erzeugen
+
+**So geht's:** Datei öffnen → blauen **Render**-Button (▶) klicken
+
+---
+
+## Aufgabe 1 — Annotieren
+
+Lest den Code von oben nach unten.
+
+Fügt **über jedem Codeblock** (oder jeder wichtigen Zeile) einen Kommentar hinzu:
+
+```r
+# Loads the tidyverse package collection (dplyr, ggplot2, readr, ...)
+library(tidyverse)
+
+# Reads the Airbnb CSV file and stores it as a tibble called 'airbnb'
+airbnb <- read_csv("data/airbnb_europe.csv")
+```
+
+. . .
+
+**Tipp:** Wenn ihr eine Funktion nicht kennt, tippt `?funktionsname` in die Console — oder googelt `R dplyr filter`.
+
+---
+
+## Aufgabe 2 — Modifizieren
+
+Ändert den Code an **drei Stellen**:
+
+**(a)** Im Abschnitt "Preise nach Zimmertyp": Wechselt die Stadt von `"Berlin"` zu einer Stadt eurer Wahl.
+
+**(b)** Im Streudiagramm: Ändert die Variable auf der y-Achse von `log(price)` zu `guest_satisfaction`.
+
+**(c)** Passt den **Titel** des Plots entsprechend an.
+
+. . .
+
+Rendert nach jeder Änderung erneut und prüft, ob der Output euren Erwartungen entspricht.
+
+---
+
+## Aufgabe 3 — Bugs finden und beheben
+
+Es gibt genau **3 Fehler** im Code des Starterdokuments.
+
+::: {.incremental}
+- Mindestens **einer** verhindert das Rendern vollständig
+- Mindestens **einer** erzeugt einen leeren oder falschen Output ohne Fehlermeldung
+- Mindestens **einer** ist im gerenderten Output sichtbar
+:::
+
+. . .
+
+**Für jeden Bug:**
+
+1. Findet die fehlerhafte Zeile
+2. Erklärt in einem Kommentar, was falsch war
+3. Korrigiert den Code
+
+**Tipp:** Lest Fehlermeldungen genau — sie sagen euch fast immer, wo das Problem liegt.
+
+---
+
+## Aufgabe 4 — Fragen beantworten
+
+Beantwortet direkt im Dokument (in eigenen Worten):
+
+1. Welche Stadt hat den höchsten Durchschnittspreis pro Nacht?
+2. Wie viele Listings enthält der Datensatz insgesamt?
+3. Was passiert mit dem Streudiagramm, wenn ihr `alpha = 0.2` durch `alpha = 1` ersetzt?
+4. Warum verwenden wir `log(price)` statt `price` auf der y-Achse?
+   *(Tipp: Schaut euch die Verteilung von `price` mit `summary()` an.)*
+
+---
+
+## Abgabe
+
+**Was abgeben?**
+
+- Das bearbeitete `.qmd`-Dokument
+- Das gerenderte `.html`-Dokument
+
+**Wo?** `[PLATTFORM]`
+
+**Bis wann?** `[DATUM]`
+
+. . .
+
+**Checkliste vor der Abgabe:**
+
+- [ ] Alle 4 Aufgaben bearbeitet
+- [ ] Alle 3 Bugs gefunden, erklärt und behoben
+- [ ] Name im YAML-Header eingetragen (`author: "Euer Name"`)
+- [ ] Dokument rendert ohne Fehler
